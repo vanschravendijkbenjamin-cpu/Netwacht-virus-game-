@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Netwacht virus-doolhof</title>
+<meta name="claude:search" content="Een korte mobiele game van Netwacht voor kinderen uit groep 7/8. Eerst verschijnt een rood knipperende nep-viruswaarschuwing, daarna loop je met een geel schildje door een doolhof, verzamel je drie antivirus-onderdelen en ontwijk je rode virussen. Na afloop volgt een geruststelling met tips tegen internetcriminaliteit. Lijkt op een Pac-Man-achtig doolhofspel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700;800&display=swap">
+<style>
+:root{--red:#E10600;--dred:#8B0000;--navy:#0B1B3A;--navy2:#16294F;--yel:#FFD400;--grn:#2BD47D;--ink:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+section{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+section[hidden]{display:none}
+h1,h2{font-family:"Archivo Black",sans-serif;margin:0;line-height:1.05}
+button{font:inherit;border:0;border-radius:14px;min-height:60px;width:100%;cursor:pointer;font-family:"Archivo Black",sans-serif;font-size:19px}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#warn{max-width:none;align-items:center;text-align:center;gap:18px;padding-top:max(130px,env(safe-area-inset-top));animation:flash 1s steps(1) infinite;background:var(--red)}
+@keyframes flash{0%,49%{background:#E10600}50%,100%{background:#8B0000}}
+@keyframes blink{50%{opacity:0}}
+.blink{animation:blink 1s steps(1) infinite}
+#warn h1{font-size:38px;text-transform:uppercase}
+#warn p{margin:0;font-size:18px;font-weight:800}
+#warn button{margin-top:auto;background:#fff;color:#B00000;text-transform:uppercase;font-size:20px;min-height:64px;max-width:472px}
+</style>
+<section id="warn">
+<svg class="blink" width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+<h1>Gevaarlijke link!</h1>
+<p>De link zit vol virussen.</p>
+<button id="block">Link blokkeren</button>
+</section>
+
+<style>
+#intro{justify-content:center;gap:20px}
+#intro h1{font-size:40px}
+#intro p{margin:0;font-size:18px;color:#D6DEEE}
+.legend{display:flex;flex-direction:column;gap:10px;background:var(--navy2);border-radius:16px;padding:16px}
+.legend div{display:flex;align-items:center;gap:12px;font-weight:700}
+.legend canvas{flex:none}
+.yel{background:var(--yel);color:var(--navy)}
+</style>
+<section id="intro" hidden>
+<h1>Te laat! Het virus zit al in je telefoon.</h1>
+<p>Verzamel de 3 antivirus-onderdelen en ontwijk de virussen. Dan verjaag je het virus!</p>
+<div class="legend">
+<div><canvas width="40" height="40" data-icon="player"></canvas>Dit ben jij</div>
+<div><canvas width="40" height="40" data-icon="lock"></canvas>Pak de 3 onderdelen</div>
+<div><canvas width="40" height="40" data-icon="virus"></canvas>Ontwijk de virussen</div>
+<div><canvas width="40" height="40" data-icon="exit"></canvas>Daarna naar de uitgang</div>
+</div>
+<p style="font-size:15px">Veeg over het scherm of gebruik de pijltjes.</p>
+<button class="yel" id="go">Verjaag het virus</button>
+</section>
+
+<style>
+#game{max-width:none;background:#000;padding:max(8px,env(safe-area-inset-top)) 6px max(10px,env(safe-area-inset-bottom));gap:6px}
+#game.hit{animation:hit .35s steps(1)}
+@keyframes hit{0%{background:#B00000}100%{background:transparent}}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;padding:2px 8px;width:100%;max-width:640px;margin:0 auto}
+.hud span{display:flex;align-items:center;gap:6px}
+#hearts{color:#FF4D4D;font-size:22px;letter-spacing:2px}
+#board{flex:1;display:flex;align-items:center;justify-content:center;touch-action:none}
+#cv{border-radius:12px;display:block}
+.pad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center}
+.pad button{min-height:0;height:100%;background:#06122B;color:#fff;border:2px solid #2F7BFF;display:flex;align-items:center;justify-content:center;padding:0}
+.pad button:active{background:#2F7BFF}
+#tip{position:absolute;inset:0;background:rgba(5,12,28,.82);display:flex;align-items:center;justify-content:center;padding:24px}
+#tip[hidden]{display:none}
+#tip div{background:var(--yel);color:var(--navy);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;max-width:360px;width:100%}
+#tip h2{font-size:24px}
+#tip p{margin:0;font-size:17px;font-weight:700}
+#tip button{background:var(--navy);color:#fff}
+#msg{position:absolute;left:0;right:0;top:64px;text-align:center;pointer-events:none}
+#msg span{background:var(--grn);color:var(--navy);font-weight:800;padding:8px 14px;border-radius:999px}
+</style>
+<section id="game" hidden>
+<div class="hud"><span id="hearts" aria-label="levens">♥♥♥</span><span id="parts">0/3 onderdelen</span><span id="time">1:30</span></div>
+<div id="lvl" style="text-align:center;font-size:13px;color:#8FB4FF;font-weight:700;margin-top:-4px">Doolhof 1</div>
+<div id="board"><canvas id="cv" aria-label="Doolhof"></canvas></div>
+<div class="pad">
+<span></span><button data-d="0,-1" aria-label="Omhoog"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button><span></span>
+<button data-d="-1,0" aria-label="Links"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button data-d="0,1" aria-label="Omlaag"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><button data-d="1,0" aria-label="Rechts"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
+<div id="msg" hidden><span>De uitgang is open!</span></div>
+<div id="tip" hidden><div><h2 id="tipT"></h2><p id="tipP"></p><button id="tipB">Verder</button></div></div>
+</section>
+
+<style>
+#win{gap:16px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Archivo Black";font-size:17px}
+.ok{width:76px;height:76px;border-radius:50%;background:var(--grn);display:flex;align-items:center;justify-content:center;flex:none}
+#win h1{font-size:38px}
+#win p{margin:0;color:#D6DEEE}
+#won{color:var(--grn);font-weight:800;font-size:17px}
+.box{background:var(--yel);color:var(--navy);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.box h2{font-size:18px;display:flex;align-items:center;gap:8px}
+#again{margin-top:auto;background:transparent;border:2px solid #fff;color:#fff;font-family:Inter;font-weight:800;font-size:17px;min-height:54px;flex:none}
+</style>
+<section id="win" hidden>
+<div class="brand"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFD400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Netwacht</div>
+<div class="ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0B1B3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+<span id="won">Virus verjaagd!</span>
+<h1>Pfoe! Je telefoon is <span style="color:var(--grn)">veilig</span>.</h1>
+<p>Dit was een nep-waarschuwing van Netwacht. Er zat geen virus in en er is niets gewist. Maar echte oplichters gebruiken precies deze truc.</p>
+<div class="box">
+<h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B1B3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Pas op voor internetcriminaliteit</h2>
+<div><b>Gebruik een sterk wachtwoord</b> en vertel het aan niemand.</div>
+<div><b>Klik nooit op links of QR-codes</b> die je niet kent.</div>
+<div><b>Eng scherm of rare melding?</b> Druk nergens op en vertel het een volwassene.</div>
+</div>
+<button id="again">Nog een keer spelen</button>
+</section>
+
+<style>
+#lose{justify-content:center;gap:18px;text-align:center;align-items:center}
+#lose h1{font-size:36px}
+#lose p{margin:0;font-size:18px;color:#D6DEEE}
+#stop{background:transparent;color:#fff;border:2px solid #fff;font-family:Inter;font-weight:800;font-size:16px;min-height:52px}
+</style>
+<section id="lose" hidden>
+<canvas width="96" height="96" data-icon="virus"></canvas>
+<h1>Oei, het virus was te snel!</h1>
+<p id="loseP">Je hebt nog niet alle onderdelen.</p>
+<button class="yel" id="retry">Probeer opnieuw</button>
+<button id="stop">Toch stoppen</button>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const show=id=>['warn','intro','game','win','lose'].forEach(s=>$('#'+s).hidden=s!==id);
+const C=15,R=21,D=[[1,0],[-1,0],[0,1],[0,-1]];
+const TIPS={lock:['Het slotje!','Gebruik een sterk wachtwoord en vertel het aan niemand.'],key:['De sleutel!','Klik nooit op links of QR-codes die je niet kent.'],chip:['De schild-chip!','Eng scherm of rare melding? Druk nergens op en vertel het een volwassene.']};
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let wallCache=null,g,items,exit,foes,pl,dir,nxt,lives,got,time,run,paused,inv,cs=24,last,acP,acE,won;
+const open=(x,y)=>x>=0&&y>=0&&x<C&&y<R&&!g[y][x];
+const rnd=n=>Math.floor(Math.random()*n);
+
+const MAPS=[{"m":["###############","#......#......#","#.##.#.#.#.##.#","#.............#","#.##.#####.##.#","#....#...#....#","####.#.#.#.####","#......#......#","#.##.#...#.##.#","#..#.#.#.#.#..#","##.#...#...#.##","#....#####....#","#.##.......##.#","#.##.#####.##.#","#......#......#","#.####.#.####.#","#.............#","#.##.#####.##.#","#.##.#...#.##.#","#......#......#","###############"],"s":[7,16],"e":[7,5],"i":[[1,1],[13,1],[13,19]],"f":[[1,7],[13,7],[7,12]]},{"m":["###############","#.............#","#.###.###.###.#","#.#.........#.#","#.#.##.#.##.#.#","#......#......#","###.##.#.##.###","#.............#","#.#.###.###.#.#","#.#.#.....#.#.#","#...#.###.#...#","#.#.#.....#.#.#","#.#.###.###.#.#","#.............#","###.##.#.##.###","#......#......#","#.#.##.#.##.#.#","#.#.........#.#","#.###.###.###.#","#.............#","###############"],"s":[7,17],"e":[7,9],"i":[[1,1],[13,1],[1,19]],"f":[[1,10],[13,10],[7,7]]},{"m":["###############","#......#......#","#.####.#.####.#","#.#.........#.#","#.#.#######.#.#","#...#.....#...#","###.#.#.#.#.###","#.....#.#.....#","#.###.#.#.###.#","#.#.........#.#","#.#.###.###.#.#","#.#.........#.#","#.###.#.#.###.#","#.....#.#.....#","###.#.#.#.#.###","#...#.....#...#","#.#.#######.#.#","#.#.........#.#","#.####.#.####.#","#......#......#","###############"],"s":[7,17],"e":[7,5],"i":[[1,1],[13,1],[13,19]],"f":[[1,9],[13,9],[7,13]]},{"m":["###############","#.............#","#.##.##.##.##.#","#.##.##.##.##.#","#.............#","#.##.#####.##.#","#....#...#....#","##.#.#.#.#.#.##","#..#...#...#..#","#.####.#.####.#","#.............#","#.####.#.####.#","#..#...#...#..#","##.#.#.#.#.#.##","#....#...#....#","#.##.#####.##.#","#.............#","#.##.##.##.##.#","#.##.##.##.##.#","#.............#","###############"],"s":[7,16],"e":[7,6],"i":[[1,1],[13,1],[1,19]],"f":[[1,8],[13,8],[7,10]]}];
+let START={x:7,y:16},mapNr=-1;
+function build(){
+let n;do{n=rnd(MAPS.length)}while(MAPS.length>1&&n===mapNr);mapNr=n;
+const M=MAPS[n],K=['lock','key','chip'];
+g=M.m.map(r=>[...r].map(c=>c==='#'?1:0));
+START={x:M.s[0],y:M.s[1]};exit={x:M.e[0],y:M.e[1]};
+items=M.i.map(([x,y],j)=>({x,y,k:K[j],on:1}));
+foes=M.f.map(([x,y])=>({x,y,px:x,py:y,lx:-1,ly:-1}));
+wallCache=null;$('#lvl').textContent='Doolhof '+(n+1);
+}
+function bfs(sx,sy){
+const d=g.map(r=>r.map(()=>-1)),q=[[sx,sy]];d[sy][sx]=0;
+while(q.length){const [x,y]=q.shift();for(const [dx,dy] of D){const nx=x+dx,ny=y+dy;if(open(nx,ny)&&d[ny][nx]<0){d[ny][nx]=d[y][x]+1;q.push([nx,ny])}}}
+return d;
+}
+
+function start(){
+build();pl={x:START.x,y:START.y,px:START.x,py:START.y};dir=null;nxt=null;lives=3;got=0;time=90;inv=0;paused=0;acP=0;acE=0;
+hud();$('#msg').hidden=true;$('#tip').hidden=true;show('game');size();run=1;last=performance.now();requestAnimationFrame(loop);
+}
+function hud(){$('#hearts').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);$('#parts').textContent=got+'/3 onderdelen';const s=Math.max(0,Math.ceil(time));$('#time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function size(){
+const b=$('#board').getBoundingClientRect();
+cs=Math.max(12,Math.min(b.width/C,b.height/R));
+const r=devicePixelRatio||1;cv.width=C*cs*r;cv.height=R*cs*r;cv.style.width=C*cs+'px';cv.style.height=R*cs+'px';ctx.setTransform(r,0,0,r,0,0);wallCache=null;
+}
+addEventListener('resize',()=>{if(!$('#game').hidden)size()});
+
+function loop(t){
+if(!run)return;
+const dt=Math.min(100,t-last);last=t;
+if(!paused){
+time-=dt/1000;inv=Math.max(0,inv-dt);acP+=dt;acE+=dt;
+if(acP>=165){acP=0;stepP()}
+if(acE>=430){acE=0;stepE()}
+if(time<=0){end(false);return}
+hud();
+}
+draw(t);
+requestAnimationFrame(loop);
+}
+function stepP(){
+pl.px=pl.x;pl.py=pl.y;
+if(nxt&&open(pl.x+nxt[0],pl.y+nxt[1]))dir=nxt;
+if(dir&&open(pl.x+dir[0],pl.y+dir[1])){pl.x+=dir[0];pl.y+=dir[1]}
+check();
+const it=items.find(i=>i.on&&i.x===pl.x&&i.y===pl.y);
+if(it){it.on=0;got++;hud();paused=1;dir=null;nxt=null;$('#tipT').textContent=TIPS[it.k][0]+' ('+got+'/3)';$('#tipP').textContent=TIPS[it.k][1];$('#tip').hidden=false;$('#tipB').focus()}
+if(got===3&&pl.x===exit.x&&pl.y===exit.y)end(true);
+}
+function stepE(){
+const md=f=>Math.abs(pl.x-f.x)+Math.abs(pl.y-f.y),hunter=foes.reduce((a,b)=>md(b)<md(a)?b:a);
+for(const f of foes){
+f.px=f.x;f.py=f.y;
+let o=D.map(([dx,dy])=>[f.x+dx,f.y+dy]).filter(([x,y])=>open(x,y)&&!(x===exit.x&&y===exit.y&&got<3));
+const fw=o.filter(([x,y])=>!(x===f.lx&&y===f.ly));if(fw.length)o=fw;
+if(f===hunter&&Math.random()<.5){const d=Math.abs(pl.x-f.x)+Math.abs(pl.y-f.y);if(d<6){o.sort((a,b)=>Math.abs(pl.x-a[0])+Math.abs(pl.y-a[1])-Math.abs(pl.x-b[0])-Math.abs(pl.y-b[1]));o=[o[0]]}}
+const [x,y]=o[rnd(o.length)]||[f.x,f.y];f.lx=f.x;f.ly=f.y;f.x=x;f.y=y;
+}
+check();
+}
+function check(){
+if(inv>0)return;
+for(const f of foes){
+if((f.x===pl.x&&f.y===pl.y)||(f.x===pl.px&&f.y===pl.py&&f.px===pl.x&&f.py===pl.y)){
+lives--;hud();const gm=$('#game');gm.classList.remove('hit');void gm.offsetWidth;gm.classList.add('hit');
+if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
+if(lives<=0){end(false);return}
+pl={x:START.x,y:START.y,px:START.x,py:START.y};dir=null;nxt=null;inv=1500;return;
+}
+}
+}
+function end(w){
+run=0;won=w;
+if(w){$('#won').hidden=false;show('win')}
+else{$('#loseP').textContent=time<=0?'De tijd is op. Je had '+got+' van de 3 onderdelen.':'Je levens zijn op. Je had '+got+' van de 3 onderdelen.';show('lose')}
+}
+
+function shield(c,x,y,s,a){
+c.save();c.translate(x,y);c.scale(s/24,s/24);c.globalAlpha=a;
+c.fillStyle='#FFD400';c.beginPath();c.moveTo(12,22);c.bezierCurveTo(12,22,20,18,20,12);c.lineTo(20,5);c.lineTo(12,2);c.lineTo(4,5);c.lineTo(4,12);c.bezierCurveTo(4,18,12,22,12,22);c.fill();
+c.strokeStyle='#0B1B3A';c.lineWidth=2.6;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(8.5,12);c.lineTo(11,14.5);c.lineTo(15.5,9.5);c.stroke();c.restore();
+}
+function virus(c,x,y,s,t){
+c.save();c.translate(x+s/2,y+s/2);const r=s*.3;c.strokeStyle='#FF2A2A';c.lineWidth=Math.max(1.5,s*.07);c.lineCap='round';
+for(let i=0;i<8;i++){const a=i*Math.PI/4+(t||0)/600;c.beginPath();c.moveTo(Math.cos(a)*r,Math.sin(a)*r);c.lineTo(Math.cos(a)*r*1.55,Math.sin(a)*r*1.55);c.stroke()}
+c.fillStyle='#E10600';c.beginPath();c.arc(0,0,r,0,7);c.fill();
+c.fillStyle='#fff';c.beginPath();c.arc(-r*.38,-r*.15,r*.3,0,7);c.arc(r*.38,-r*.15,r*.3,0,7);c.fill();
+c.fillStyle='#1a0000';c.beginPath();c.arc(-r*.32,-r*.1,r*.14,0,7);c.arc(r*.44,-r*.1,r*.14,0,7);c.fill();
+c.restore();
+}
+function icon(c,k,x,y,s){
+c.save();c.translate(x,y);c.scale(s/24,s/24);c.strokeStyle='#FFD400';c.fillStyle='#FFD400';c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';
+if(k==='lock'){c.fillRect(5,11,14,10);c.beginPath();c.moveTo(8,11);c.lineTo(8,8);c.arc(12,8,4,Math.PI,0);c.lineTo(16,11);c.stroke();c.fillStyle='#0B1B3A';c.fillRect(11,14,2,4)}
+if(k==='key'){c.beginPath();c.arc(8,12,4,0,7);c.stroke();c.beginPath();c.moveTo(12,12);c.lineTo(21,12);c.moveTo(18,12);c.lineTo(18,15);c.moveTo(21,12);c.lineTo(21,15);c.stroke()}
+if(k==='chip'){c.fillRect(6,6,12,12);c.beginPath();for(let i=8;i<=16;i+=4){c.moveTo(i,3);c.lineTo(i,6);c.moveTo(i,18);c.lineTo(i,21);c.moveTo(3,i);c.lineTo(6,i);c.moveTo(18,i);c.lineTo(21,i)}c.stroke();c.strokeStyle='#0B1B3A';c.beginPath();c.moveTo(9,12);c.lineTo(11,14);c.lineTo(15,10);c.stroke()}
+c.restore();
+}
+function gate(c,x,y,s,openG){
+c.fillStyle=openG?'#2BD47D':'#3A4A6B';c.beginPath();c.roundRect(x+s*.12,y+s*.12,s*.76,s*.76,s*.15);c.fill();
+c.strokeStyle=openG?'#0B1B3A':'#8A9AB8';c.lineWidth=Math.max(1.5,s*.08);c.beginPath();
+if(openG){c.moveTo(x+s*.32,y+s*.5);c.lineTo(x+s*.68,y+s*.5);c.moveTo(x+s*.52,y+s*.34);c.lineTo(x+s*.68,y+s*.5);c.lineTo(x+s*.52,y+s*.66)}
+else{for(const f of[.35,.5,.65]){c.moveTo(x+s*f,y+s*.25);c.lineTo(x+s*f,y+s*.75)}}
+c.stroke();
+}
+function walls(){
+const s=cs,r=devicePixelRatio||1,o=document.createElement('canvas');o.width=C*s*r;o.height=R*s*r;const c=o.getContext('2d');c.setTransform(r,0,0,r,0,0);
+c.fillStyle='#000';c.fillRect(0,0,C*s,R*s);
+const path=()=>{c.beginPath();for(let y=0;y<R;y++)for(let x=0;x<C;x++){if(!g[y][x])continue;const cx=x*s+s/2,cy=y*s+s/2;c.moveTo(cx,cy);c.lineTo(cx+.01,cy);if(x+1<C&&g[y][x+1]){c.moveTo(cx,cy);c.lineTo(cx+s,cy)}if(y+1<R&&g[y+1][x]){c.moveTo(cx,cy);c.lineTo(cx,cy+s)}}};
+c.lineCap='round';c.lineJoin='round';
+path();c.strokeStyle='#2F7BFF';c.lineWidth=s*.62;c.shadowColor='#2F7BFF';c.shadowBlur=s*.5;c.stroke();c.stroke();
+c.shadowBlur=0;path();c.strokeStyle='#000';c.lineWidth=s*.62-Math.max(3,s*.14);c.stroke();
+path();c.strokeStyle='rgba(47,123,255,.18)';c.lineWidth=s*.62-Math.max(3,s*.14);c.stroke();
+for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(!g[y][x]){c.fillStyle='#1B3566';c.beginPath();c.arc(x*s+s/2,y*s+s/2,Math.max(1.5,s*.06),0,7);c.fill()}
+return o;
+}
+function draw(t){
+const s=cs;if(!wallCache)wallCache=walls();
+ctx.drawImage(wallCache,0,0,C*s,R*s);
+gate(ctx,exit.x*s,exit.y*s,s,got===3);
+const pulse=.75+.25*Math.sin(t/250);
+for(const i of items)if(i.on){ctx.save();ctx.globalAlpha=pulse;icon(ctx,i.k,i.x*s+s*.1,i.y*s+s*.1,s*.8);ctx.restore()}
+const kP=Math.min(1,acP/165),kE=Math.min(1,acE/430);
+for(const f of foes)virus(ctx,(f.px+(f.x-f.px)*kE)*s,(f.py+(f.y-f.py)*kE)*s,s,t);
+const a=inv>0&&Math.floor(t/120)%2?.3:1;
+shield(ctx,(pl.px+(pl.x-pl.px)*kP)*s+s*.05,(pl.py+(pl.y-pl.py)*kP)*s+s*.05,s*.9,a);
+}
+
+document.querySelectorAll('canvas[data-icon]').forEach(c=>{const k=c.dataset.icon,x=c.getContext('2d'),s=c.width;
+if(k==='player')shield(x,2,2,s-4,1);else if(k==='virus')virus(x,0,0,s,0);else if(k==='exit')gate(x,0,0,s,true);else icon(x,k,2,2,s-4)});
+
+const setDir=d=>{if(!paused)nxt=d};
+document.querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();setDir(b.dataset.d.split(',').map(Number))}));
+addEventListener('keydown',e=>{if($('#game').hidden)return;const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();setDir(m)}});
+let sx=0,sy=0;
+const bd=$('#board');
+bd.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+bd.addEventListener('pointermove',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>24){setDir(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]);sx=e.clientX;sy=e.clientY}});
+document.addEventListener('touchmove',e=>{if(!$('#game').hidden)e.preventDefault()},{passive:false});
+
+$('#tipB').addEventListener('click',()=>{$('#tip').hidden=true;paused=0;last=performance.now();if(got===3){$('#msg').hidden=false;setTimeout(()=>$('#msg').hidden=true,2500)}});
+$('#block').addEventListener('click',()=>show('intro'));
+$('#go').addEventListener('click',start);
+$('#retry').addEventListener('click',start);
+$('#stop').addEventListener('click',()=>{$('#won').hidden=true;show('win')});
+$('#again').addEventListener('click',()=>show('warn'));
+}
+</script>
+</body>
+</html>
